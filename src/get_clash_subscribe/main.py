@@ -13,6 +13,8 @@ import yaml
 requests.packages.urllib3.disable_warnings()
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# Config paths (public/...) are repo-relative, i.e. two levels above this script.
+PROJECT_ROOT = os.path.dirname(os.path.dirname(BASE_DIR))
 
 # Load configuration
 CONFIG_PATH = os.path.join(BASE_DIR, "sources.yaml")
@@ -24,8 +26,10 @@ PROBE_DAYS = 3
 
 
 def resolve_path(path):
-    """Resolve config paths against the script directory, not the CWD."""
-    return path if os.path.isabs(path) else os.path.join(BASE_DIR, path)
+    """Resolve config paths against the repo root, not the CWD or script dir."""
+    if os.path.isabs(path):
+        return path
+    return os.path.normpath(os.path.join(PROJECT_ROOT, path))
 
 
 def setup_logging():
@@ -431,6 +435,14 @@ def download_rule_providers(config):
             continue
 
         try:
+            # Drop case-variant leftovers (Apple.yaml vs apple.yaml) so the
+            # canonical name is used on case-insensitive filesystems.
+            for existing in os.listdir(rules_dir):
+                if (
+                    existing != local_filename
+                    and existing.lower() == local_filename.lower()
+                ):
+                    os.remove(os.path.join(rules_dir, existing))
             with open(local_path, "w", encoding="utf-8") as f:
                 f.write(convert_list_to_yaml(content))
             logging.info(f"Downloaded rule-provider {name} -> {local_path}")

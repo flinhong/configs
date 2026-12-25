@@ -227,6 +227,13 @@ def test_prune_group_references():
     assert "proxies" not in cfg["proxy-groups"][1]
 
 
+def test_resolve_path_is_repo_relative():
+    root = os.path.dirname(os.path.dirname(main.BASE_DIR))
+    assert main.resolve_path("./public/rules") == os.path.join(root, "public", "rules")
+    absolute = os.path.abspath("x")
+    assert main.resolve_path(absolute) == absolute
+
+
 def test_apply_rule_config_overrides_upstream():
     cfg = {"rule-providers": {"old": {"url": "x"}}, "rules": ["MATCH,DIRECT"]}
     out = main.apply_rule_config(cfg)
@@ -270,6 +277,27 @@ def test_download_rule_providers_prunes_stale_files():
             assert yaml.safe_load(f) == {"payload": ["DOMAIN,a.com"]}
         assert cfg["rule-providers"]["new"]["path"] == "./rules/new.yaml"
         assert cfg["rule-providers"]["new"]["url"].endswith("/new.yaml")
+    finally:
+        main.CONFIG["rules_dir"] = orig_dir
+        main.fetch_content = orig_fetch
+        shutil.rmtree(tmp)
+
+
+def test_download_rule_providers_normalizes_filename_case():
+    tmp = tempfile.mkdtemp()
+    orig_fetch, orig_dir = main.fetch_content, main.CONFIG["rules_dir"]
+    try:
+        with open(os.path.join(tmp, "Apple.yaml"), "w", encoding="utf-8") as f:
+            f.write("payload: []")
+        main.CONFIG["rules_dir"] = tmp
+        main.fetch_content = lambda url: "DOMAIN,a.com"
+
+        cfg = {"rule-providers": {"apple": {"url": "https://example.com/apple.list"}}}
+        main.download_rule_providers(cfg)
+
+        assert os.listdir(tmp) == ["apple.yaml"]
+        with open(os.path.join(tmp, "apple.yaml"), encoding="utf-8") as f:
+            assert yaml.safe_load(f) == {"payload": ["DOMAIN,a.com"]}
     finally:
         main.CONFIG["rules_dir"] = orig_dir
         main.fetch_content = orig_fetch
