@@ -29,6 +29,68 @@ rules_dir: "./public/rules"
 # Base URL for serving local rule provider files
 rules_base_url: "https://cdn.honglin.ac.cn/statically/gh/flinhong/configs/public/rules"
 
+# Rule providers to inject, replacing the main subscription's own
+# rule-providers/rules. Policy names below are the final (prefix-stripped)
+# proxy-group names. Remove this section to fall back to upstream rules.
+rule_providers:
+  reject:
+    behavior: domain
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/reject.txt"
+  icloud:
+    behavior: domain
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/icloud.txt"
+  apple:
+    behavior: domain
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/apple.txt"
+  google:
+    behavior: domain
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/google.txt"
+  proxy:
+    behavior: domain
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/proxy.txt"
+  direct:
+    behavior: domain
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/direct.txt"
+  private:
+    behavior: domain
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/private.txt"
+  gfw:
+    behavior: domain
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/gfw.txt"
+  tld-not-cn:
+    behavior: domain
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/tld-not-cn.txt"
+  telegramcidr:
+    behavior: ipcidr
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/telegramcidr.txt"
+  cncidr:
+    behavior: ipcidr
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/cncidr.txt"
+  lancidr:
+    behavior: ipcidr
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/lancidr.txt"
+  applications:
+    behavior: classical
+    url: "https://raw.githubusercontent.com/Loyalsoldier/clash-rules/release/applications.txt"
+
+rules:
+  - "RULE-SET,applications,DIRECT"
+  - "RULE-SET,private,DIRECT"
+  - "RULE-SET,reject,⛔ 广告拦截"
+  - "RULE-SET,icloud,DIRECT"
+  - "RULE-SET,apple,DIRECT"
+  - "RULE-SET,google,🚀 选择代理"
+  - "RULE-SET,proxy,🚀 选择代理"
+  - "RULE-SET,gfw,🚀 选择代理"
+  - "RULE-SET,tld-not-cn,🚀 选择代理"
+  - "RULE-SET,direct,DIRECT"
+  - "RULE-SET,lancidr,DIRECT,no-resolve"
+  - "RULE-SET,cncidr,DIRECT,no-resolve"
+  - "RULE-SET,telegramcidr,🚀 选择代理,no-resolve"
+  - "GEOIP,LAN,DIRECT,no-resolve"
+  - "GEOIP,CN,❓ 疑似国内"
+  - "MATCH,🐟 漏网之鱼"
+
 # Date-based URL templates (probed to find the latest available file)
 # Each entry has a url template with {date} placeholder and a date_format string
 # Example for today (2026-06-22):
@@ -54,6 +116,7 @@ auto_urls:
   # - "https://raw.githubusercontent.com/Ruk1ng001/freeSub/main/clash.yaml"
   - "https://raw.githubusercontent.com/free18/v2ray/main/c.yaml"
   - "https://raw.githubusercontent.com/peacefish/nodefree/main/Eternity.yaml"
+  - "https://manifest.dpdns.org/free/latest/clash.yaml"
 
 # Proxy names containing any of these keywords will be filtered out
 filter_keywords: ["未知", "tg", "TG", "KB/s"]

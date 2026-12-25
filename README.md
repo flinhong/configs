@@ -6,7 +6,8 @@
 
 - 从多个公开源自动获取免费代理节点
 - 过滤本地 IP、无效节点和含 `reality-opts` 但缺失 `short-id` 的节点
-- 按服务器地址去重
+- 按 `server:port` 与节点名去重，并清理组内悬空引用
+- 规则集（RULE-SET）使用 [Loyalsoldier/clash-rules](https://github.com/Loyalsoldier/clash-rules)，下载到 `public/rules/` 后改由自有 CDN 提供；provider 清单和规则映射可在 `sources.yaml` 中调整
 - 合并到主配置文件，生成负载均衡和自动选择节点组
 - 通过 GitHub Actions 定时自动运行（每 8 小时）
 
@@ -15,7 +16,8 @@
 ```
 ├── src/
 │   └── get_clash_subscribe/
-│       └── main.py          # 主程序
+│       ├── main.py          # 主程序
+│       └── test_main.py     # 自检脚本（无外部依赖）
 ├── .github/
 │   └── workflows/
 │       ├── main.yml         # 自动采集工作流（每 8 小时）
@@ -35,6 +37,7 @@
 ## 本地运行
 
 ```bash
+uv run python ./src/get_clash_subscribe/test_main.py   # 自检
 uv run python ./src/get_clash_subscribe/main.py
 ```
 
@@ -61,6 +64,17 @@ uv run python ./src/get_clash_subscribe/main.py
 
 - **🪐 负载均衡** — 使用一致哈希策略的负载均衡组
 - **♻️ 自动选择** — 自动检测延迟最低的节点
+
+规则部分固定为 16 条 `RULE-SET`/`GEOIP`/`MATCH`（替换上游内联规则），策略映射：
+
+| 规则集 | 策略 |
+| --- | --- |
+| reject | ⛔ 广告拦截 |
+| proxy / gfw / tld-not-cn / google / telegramcidr | 🚀 选择代理 |
+| apple / icloud / direct / applications / private / cncidr / lancidr | DIRECT |
+| 兜底 | GEOIP,CN → ❓ 疑似国内，MATCH → 🐟 漏网之鱼 |
+
+想改映射直接编辑 `src/get_clash_subscribe/sources.yaml` 的 `rules`，删掉 `rule_providers` 则回退到上游规则。
 
 ## ⚠️ 免责声明
 

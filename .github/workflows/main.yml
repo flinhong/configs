@@ -39,6 +39,8 @@ jobs:
             uv-${{ runner.os }}
       - name: 安装依赖
         run: uv sync --locked --all-extras --dev
+      - name: 运行测试
+        run: uv run python ./src/get_clash_subscribe/test_main.py
       - name: 执行任务
         run: uv run python ./src/get_clash_subscribe/main.py
 
